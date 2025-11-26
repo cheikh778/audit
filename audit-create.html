@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditSN - Nouvel Audit</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary-color: #34a853;
+            --accent-color: #fbbc05;
+            --warning-color: #ea4335;
+            --light-bg: #f8fafc;
+            --dark-bg: #0f172a;
+            --card-bg: #ffffff;
+            --dark-card-bg: #1e293b;
+            --text-color: #334155;
+            --dark-text-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --transition-speed: 0.4s;
+            --border-radius: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .light-theme {
+            --bg-color: var(--light-bg);
+            --card-bg-color: var(--card-bg);
+            --text-color: var(--text-color);
+            --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            --border-color: #e2e8f0;
+            --hover-color: #f1f5f9;
+        }
+
+        .dark-theme {
+            --bg-color: var(--dark-bg);
+            --card-bg-color: var(--dark-card-bg);
+            --text-color: var(--dark-text-color);
+            --sidebar-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            --border-color: #334155;
+            --hover-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all var(--transition-speed);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-logo h3 {
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-logo span {
+            color: var(--secondary-color);
+        }
+
+        .sidebar-logo p {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 30px 30px 0;
+            margin: 0 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary-color);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu a:hover::before, .sidebar-menu a.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-menu i {
+            margin-right: 12px;
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-menu .badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            transition: margin-left var(--transition-speed);
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .user-dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .dropdown-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 10px 0;
+            background: var(--card-bg-color);
+            min-width: 280px;
+            transform: translateY(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 10px 20px;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 10px 0;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .form-container:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h3 {
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .form-section:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            color: var(--primary-color);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+            outline: none;
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.3);
+        }
+
+        .btn-outline-secondary {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .btn-outline-secondary:hover {
+            background-color: var(--hover-color);
+        }
+
+        .file-upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .file-upload-area:hover {
+            border-color: var(--primary-color);
+            background-color: var(--hover-color);
+        }
+
+        .file-upload-area i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .file-upload-text {
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .file-upload-hint {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .file-list {
+            margin-top: 15px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background-color: var(--hover-color);
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .file-icon.pdf {
+            background-color: #fee2e2;
+            color: #dc2626;
+        }
+
+        .file-icon.word {
+            background-color: #dbeafe;
+            color: #2563eb;
+        }
+
+        .file-icon.excel {
+            background-color: #dcfce7;
+            color: #16a34a;
+        }
+
+        .file-icon.image {
+            background-color: #fef3c7;
+            color: #d97706;
+        }
+
+        .file-name {
+            font-weight: 500;
+        }
+
+        .file-remove {
+            background: none;
+            border: none;
+            color: var(--warning-color);
+            cursor: pointer;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-logo h3 span {
+                display: none;
+            }
+
+            .sidebar-logo p {
+                display: none;
+            }
+
+            .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu .badge {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .menu-toggle {
+                display: block !important;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1100;
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.3rem;
+                box-shadow: var(--shadow-lg);
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Fix for dropdown positioning */
+        .dropdown-menu[data-bs-popper] {
+            left: auto;
+            right: 0;
+            margin-top: 10px;
+        }
+
+        /* Animation for form on load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-container {
+            animation: fadeInUp 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h3>Audit<span>SN</span></h3>
+            <p>Plateforme d'Audit des Marchés Publics</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#"><i class="bi bi-speedometer2"></i> <span>Tableau de Bord</span></a></li>
+            <li><a href="#"><i class="bi bi-clipboard-check"></i> <span>Liste des Audits</span></a></li>
+            <li><a href="#"><i class="bi bi-file-earmark-text"></i> <span>Rapports Générés</span></a></li>
+            <li><a href="#"><i class="bi bi-paperclip"></i> <span>Pièces Jointes</span></a></li>
+            <li><a href="#" class="active"><i class="bi bi-plus-circle"></i> <span>Nouvel Audit</span></a></li>
+            <li><a href="#"><i class="bi bi-building"></i> <span>Marchés Publics</span></a></li>
+            <li><a href="#"><i class="bi bi-people"></i> <span>Fournisseurs</span></a></li>
+            <li><a href="#"><i class="bi bi-gear"></i> <span>Paramètres</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-avatar">AD</div>
+            <div class="user-details mt-2">
+                <div class="user-name">Admin User</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <button class="menu-toggle">
+            <i class="bi bi-list"></i>
+        </button>
+        
+        <div class="topbar">
+            <div class="page-title">
+                <h1>Nouvel Audit</h1>
+                <p>Créer un nouvel audit de marché public</p>
+            </div>
+            <div class="topbar-actions">
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="bi bi-moon"></i>
+                </button>
+                
+                <div class="user-dropdown">
+                    <button class="dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="userDropdown">
+                        <div class="dropdown-header">Mon Compte</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-person"></i>
+                            Profil
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-gear"></i>
+                            Paramètres
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-question-circle"></i>
+                            Aide & Support
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Formulaire d'ajout -->
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="form-container">
+                    <div class="form-header">
+                        <h3>Créer un nouvel audit</h3>
+                        <p>Remplissez les informations ci-dessous pour créer un nouvel audit</p>
+                    </div>
+
+                    <form id="auditForm">
+                        <!-- Informations générales -->
+                        <div class="form-section">
+                            <h5 class="section-title">
+                                <i class="bi bi-info-circle"></i> Informations générales
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="auditReference" class="form-label">Référence de l'audit *</label>
+                                    <input type="text" class="form-control" id="auditReference" placeholder="AUD-2023-XXX" required>
+                                    <div class="form-text">La référence doit être unique</div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="auditObject" class="form-label">Objet de l'audit *</label>
+                                    <input type="text" class="form-control" id="auditObject" placeholder="Ex: Audit du marché de construction..." required>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="auditType" class="form-label">Type d'audit *</label>
+                                    <select class="form-select" id="auditType" required>
+                                        <option value="">Sélectionner un type</option>
+                                        <option value="construction">Construction</option>
+                                        <option value="fournitures">Fournitures</option>
+                                        <option value="services">Services</option>
+                                        <option value="equipements">Équipements</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="auditBudget" class="form-label">Budget (XOF)</label>
+                                    <input type="number" class="form-control" id="auditBudget" placeholder="Ex: 250000000">
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="auditDescription" class="form-label">Description</label>
+                                <textarea class="form-control" id="auditDescription" rows="3" placeholder="Description détaillée de l'audit..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Période de l'audit -->
+                        <div class="form-section">
+                            <h5 class="section-title">
+                                <i class="bi bi-calendar-event"></i> Période de l'audit
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="startDate" class="form-label">Date de début *</label>
+                                    <input type="date" class="form-control" id="startDate" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="endDate" class="form-label">Date de fin prévue</label>
+                                    <input type="date" class="form-control" id="endDate">
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="auditStatus" class="form-label">Statut *</label>
+                                    <select class="form-select" id="auditStatus" required>
+                                        <option value="planifie">Planifié</option>
+                                        <option value="encours">En cours</option>
+                                        <option value="enattente">En attente</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="priority" class="form-label">Priorité</label>
+                                    <select class="form-select" id="priority">
+                                        <option value="faible">Faible</option>
+                                        <option value="moyenne" selected>Moyenne</option>
+                                        <option value="elevee">Élevée</option>
+                                        <option value="urgente">Urgente</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Équipe d'audit -->
+                        <div class="form-section">
+                            <h5 class="section-title">
+                                <i class="bi bi-people"></i> Équipe d'audit
+                            </h5>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label for="auditor" class="form-label">Auditeur principal *</label>
+                                    <select class="form-select" id="auditor" required>
+                                        <option value="">Sélectionner un auditeur</option>
+                                        <option value="diallo">M. Diallo</option>
+                                        <option value="ndiaye">Mme. Ndiaye</option>
+                                        <option value="sarr">M. Sarr</option>
+                                        <option value="diop">Mme. Diop</option>
+                                        <option value="fall">M. Fall</option>
+                                        <option value="ba">Mme. Ba</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label for="assistantAuditor" class="form-label">Auditeur assistant</label>
+                                    <select class="form-select" id="assistantAuditor">
+                                        <option value="">Sélectionner un auditeur</option>
+                                        <option value="diallo">M. Diallo</option>
+                                        <option value="ndiaye">Mme. Ndiaye</option>
+                                        <option value="sarr">M. Sarr</option>
+                                        <option value="diop">Mme. Diop</option>
+                                        <option value="fall">M. Fall</option>
+                                        <option value="ba">Mme. Ba</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label for="teamMembers" class="form-label">Membres de l'équipe</label>
+                                <select class="form-select" id="teamMembers" multiple>
+                                    <option value="diallo">M. Diallo</option>
+                                    <option value="ndiaye">Mme. Ndiaye</option>
+                                    <option value="sarr">M. Sarr</option>
+                                    <option value="diop">Mme. Diop</option>
+                                    <option value="fall">M. Fall</option>
+                                    <option value="ba">Mme. Ba</option>
+                                </select>
+                                <div class="form-text">Maintenez Ctrl (ou Cmd) pour sélectionner plusieurs membres</div>
+                            </div>
+                        </div>
+
+                        <!-- Documents -->
+                        <div class="form-section">
+                            <h5 class="section-title">
+                                <i class="bi bi-paperclip"></i> Documents initiaux
+                            </h5>
+                            <div class="mb-3">
+                                <label class="form-label">Pièces jointes</label>
+                                <div class="file-upload-area" id="fileUploadArea">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                    <div class="file-upload-text">Glissez-déposez vos fichiers ici</div>
+                                    <div class="file-upload-hint">ou cliquez pour parcourir</div>
+                                    <input type="file" id="fileInput" multiple style="display: none;">
+                                </div>
+                                <div class="file-list" id="fileList">
+                                    <!-- Les fichiers ajoutés apparaîtront ici -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Actions -->
+                        <div class="d-flex justify-content-between mt-4">
+                            <button type="button" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left"></i> Retour
+                            </button>
+                            <div>
+                                <button type="button" class="btn btn-outline-secondary me-2">
+                                    <i class="bi bi-x-circle"></i> Annuler
+                                </button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-check-circle"></i> Créer l'audit
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check for saved theme preference or default to light
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            body.classList.replace('light-theme', 'dark-theme');
+            themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light-theme')) {
+                body.classList.replace('light-theme', 'dark-theme');
+                themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.replace('dark-theme', 'light-theme');
+                themeToggle.innerHTML = '<i class="bi bi-moon"></i>';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Gestion de l'upload de fichiers
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileList = document.getElementById('fileList');
+
+        fileUploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        fileUploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            fileUploadArea.style.borderColor = 'var(--primary-color)';
+            fileUploadArea.style.backgroundColor = 'var(--hover-color)';
+        });
+
+        fileUploadArea.addEventListener('dragleave', () => {
+            fileUploadArea.style.borderColor = 'var(--border-color)';
+            fileUploadArea.style.backgroundColor = '';
+        });
+
+        fileUploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            fileUploadArea.style.borderColor = 'var(--border-color)';
+            fileUploadArea.style.backgroundColor = '';
+            
+            const files = e.dataTransfer.files;
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            const files = e.target.files;
+            handleFiles(files);
+        });
+
+        function handleFiles(files) {
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                addFileToList(file);
+            }
+        }
+
+        function addFileToList(file) {
+            const fileItem = document.createElement('div');
+            fileItem.className = 'file-item';
+            
+            const fileExtension = file.name.split('.').pop().toLowerCase();
+            let fileIconClass = 'other';
+            
+            if (fileExtension === 'pdf') fileIconClass = 'pdf';
+            else if (['doc', 'docx'].includes(fileExtension)) fileIconClass = 'word';
+            else if (['xls', 'xlsx'].includes(fileExtension)) fileIconClass = 'excel';
+            else if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExtension)) fileIconClass = 'image';
+            
+            fileItem.innerHTML = `
+                <div class="file-info">
+                    <div class="file-icon ${fileIconClass}">
+                        <i class="bi bi-file-${fileIconClass === 'pdf' ? 'pdf' : fileIconClass === 'word' ? 'word' : fileIconClass === 'excel' ? 'excel' : fileIconClass === 'image' ? 'image' : 'earmark'}"></i>
+                    </div>
+                    <div class="file-name">${file.name}</div>
+                </div>
+                <button type="button" class="file-remove">
+                    <i class="bi bi-x"></i>
+                </button>
+            `;
+            
+            fileList.appendChild(fileItem);
+            
+            // Ajouter l'événement de suppression
+            const removeButton = fileItem.querySelector('.file-remove');
+            removeButton.addEventListener('click', () => {
+                fileItem.remove();
+            });
+        }
+
+        // Gestion de la soumission du formulaire
+        document.getElementById('auditForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // Récupération des données du formulaire
+            const formData = {
+                reference: document.getElementById('auditReference').value,
+                object: document.getElementById('auditObject').value,
+                type: document.getElementById('auditType').value,
+                budget: document.getElementById('auditBudget').value,
+                description: document.getElementById('auditDescription').value,
+                startDate: document.getElementById('startDate').value,
+                endDate: document.getElementById('endDate').value,
+                status: document.getElementById('auditStatus').value,
+                priority: document.getElementById('priority').value,
+                auditor: document.getElementById('auditor').value,
+                assistant: document.getElementById('assistantAuditor').value,
+                teamMembers: Array.from(document.getElementById('teamMembers').selectedOptions).map(option => option.value)
+            };
+            
+            // Ici, vous pouvez ajouter la logique pour envoyer les données au serveur
+            console.log('Données du formulaire:', formData);
+            
+            // Simulation de succès
+            alert('Audit créé avec succès!');
+            
+            // Redirection vers la liste des audits
+            // window.location.href = 'liste-audits.html';
+        });
+
+        // Initialiser tous les dropdowns
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'))
+        var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl)
+        });
+
+        // Définir la date d'aujourd'hui comme date de début par défaut
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('startDate').value = today;
+    </script>
+</body>
+</html>

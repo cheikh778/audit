@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditSN - Dashboard Marchés Publics Sénégal</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary-color: #34a853;
+            --accent-color: #fbbc05;
+            --warning-color: #ea4335;
+            --light-bg: #f8fafc;
+            --dark-bg: #0f172a;
+            --card-bg: #ffffff;
+            --dark-card-bg: #1e293b;
+            --text-color: #334155;
+            --dark-text-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --transition-speed: 0.4s;
+            --border-radius: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .light-theme {
+            --bg-color: var(--light-bg);
+            --card-bg-color: var(--card-bg);
+            --text-color: var(--text-color);
+            --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            --border-color: #e2e8f0;
+            --hover-color: #f1f5f9;
+        }
+
+        .dark-theme {
+            --bg-color: var(--dark-bg);
+            --card-bg-color: var(--dark-card-bg);
+            --text-color: var(--dark-text-color);
+            --sidebar-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            --border-color: #334155;
+            --hover-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all var(--transition-speed);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-logo h3 {
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-logo span {
+            color: var(--secondary-color);
+        }
+
+        .sidebar-logo p {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 30px 30px 0;
+            margin: 0 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary-color);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu a:hover::before, .sidebar-menu a.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-menu i {
+            margin-right: 12px;
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-menu .badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            transition: margin-left var(--transition-speed);
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .notification-dropdown, .user-dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .dropdown-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 10px 0;
+            background: var(--card-bg-color);
+            min-width: 280px;
+            transform: translateY(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 10px 20px;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 10px 0;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        /* Cards */
+        .stats-card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.4s;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stats-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stats-card i {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .stats-card .card-title {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stats-card .card-value {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 0;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .card-primary {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .card-success {
+            border-left: 4px solid var(--secondary-color);
+        }
+
+        .card-warning {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .card-danger {
+            border-left: 4px solid var(--warning-color);
+        }
+
+        /* Charts */
+        .chart-container {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            transition: all 0.3s;
+        }
+
+        .chart-container:hover {
+            box-shadow: var(--shadow-lg);
+        }
+
+        .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        .chart-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .chart-actions .btn {
+            padding: 6px 12px;
+            font-size: 0.85rem;
+            border-radius: 20px;
+        }
+
+        /* Recent Activity */
+        .activity-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 18px 0;
+            border-bottom: 1px solid var(--border-color);
+            transition: all 0.2s;
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-item:hover {
+            background: var(--hover-color);
+            margin: 0 -15px;
+            padding: 18px 15px;
+            border-radius: 8px;
+        }
+
+        .activity-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+            flex-shrink: 0;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .activity-icon.primary {
+            background: linear-gradient(135deg, var(--primary-color), #4285f4);
+            color: white;
+        }
+
+        .activity-icon.success {
+            background: linear-gradient(135deg, var(--secondary-color), #34a853);
+            color: white;
+        }
+
+        .activity-icon.warning {
+            background: linear-gradient(135deg, var(--accent-color), #fbbc05);
+            color: white;
+        }
+
+        .activity-content h6 {
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .activity-content p {
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.8;
+        }
+
+        .activity-time {
+            font-size: 0.8rem;
+            color: var(--text-color);
+            opacity: 0.6;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 0;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        .table-actions .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--text-color);
+        }
+
+        .table thead th {
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            padding: 15px 25px;
+            background: var(--hover-color);
+        }
+
+        .table tbody td {
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: var(--hover-color);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* DataTables Customization */
+        .dataTables_wrapper {
+            padding: 0 25px 25px;
+        }
+
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--text-color) !important;
+            background: var(--card-bg-color) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: var(--primary-color) !important;
+            color: white !important;
+            border: 1px solid var(--primary-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: var(--hover-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            padding: 5px 10px;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* Tabs */
+        .nav-tabs {
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .nav-tabs .nav-link {
+            color: var(--text-color);
+            border: none;
+            padding: 12px 20px;
+            font-weight: 500;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--primary-color);
+            background: transparent;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .nav-tabs .nav-link:hover {
+            border-color: transparent;
+            color: var(--primary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-logo h3 span {
+                display: none;
+            }
+
+            .sidebar-logo p {
+                display: none;
+            }
+
+            .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu .badge {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .search-box {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .search-box {
+                width: 100%;
+                margin-bottom: 0;
+            }
+
+            .menu-toggle {
+                display: block !important;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1100;
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.3rem;
+                box-shadow: var(--shadow-lg);
+            }
+
+            .stats-card {
+                padding: 20px;
+            }
+
+            .stats-card .card-value {
+                font-size: 1.8rem;
+            }
+
+            .chart-container {
+                padding: 20px;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Fix for dropdown positioning */
+        .dropdown-menu[data-bs-popper] {
+            left: auto;
+            right: 0;
+            margin-top: 10px;
+        }
+
+        /* Animation for cards on load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-card, .chart-container, .table-container {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .stats-card:nth-child(2) { animation-delay: 0.1s; }
+        .stats-card:nth-child(3) { animation-delay: 0.2s; }
+        .stats-card:nth-child(4) { animation-delay: 0.3s; }
+    </style>
+</head>
+<body class="light-theme">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h3>Audit<span>SN</span></h3>
+            <p>Plateforme d'Audit des Marchés Publics</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" class="active"><i class="bi bi-speedometer2"></i> <span>Tableau de Bord</span></a></li>
+            <li><a href="#"><i class="bi bi-building"></i> <span>Marchés Publics</span> <span class="badge bg-primary">24</span></a></li>
+            <li><a href="#"><i class="bi bi-graph-up"></i> <span>Analyses & Rapports</span></a></li>
+            <li><a href="#"><i class="bi bi-file-earmark-text"></i> <span>Documents</span></a></li>
+            <li><a href="#"><i class="bi bi-exclamation-triangle"></i> <span>Alertes & Anomalies</span> <span class="badge bg-warning">5</span></a></li>
+            <li><a href="#"><i class="bi bi-people"></i> <span>Fournisseurs</span></a></li>
+            <li><a href="#"><i class="bi bi-bar-chart"></i> <span>Statistiques</span></a></li>
+            <li><a href="#"><i class="bi bi-gear"></i> <span>Paramètres</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-avatar">AD</div>
+            <div class="user-details mt-2">
+                <div class="user-name">Admin User</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <button class="menu-toggle">
+            <i class="bi bi-list"></i>
+        </button>
+        
+        <div class="topbar">
+            <div class="page-title">
+                <h1>Tableau de Bord</h1>
+                <p>Analyses et statistiques des marchés publics</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Rechercher un marché, fournisseur...">
+                </div>
+                
+                <div class="notification-dropdown">
+                    <button class="dropdown-toggle" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="notificationDropdown">
+                        <div class="dropdown-header">Notifications</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-exclamation-triangle text-warning"></i>
+                            <div>
+                                <div>Nouvelle alerte de conformité</div>
+                                <small>Il y a 5 min</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-file-earmark-plus text-primary"></i>
+                            <div>
+                                <div>Nouveau marché ajouté</div>
+                                <small>Il y a 1 heure</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <div>
+                                <div>Audit terminé</div>
+                                <small>Il y a 2 heures</small>
+                            </div>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-center" href="#">Voir toutes les notifications</a>
+                    </div>
+                </div>
+                
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="bi bi-moon"></i>
+                </button>
+                
+                <div class="user-dropdown">
+                    <button class="dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="userDropdown">
+                        <div class="dropdown-header">Mon Compte</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-person"></i>
+                            Profil
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-gear"></i>
+                            Paramètres
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-question-circle"></i>
+                            Aide & Support
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card card-primary">
+                    <i class="bi bi-file-earmark-text text-primary"></i>
+                    <p class="card-title">Total Marchés</p>
+                    <h3 class="card-value">1,248</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card card-success">
+                    <i class="bi bi-check-circle text-success"></i>
+                    <p class="card-title">Marchés Conformes</p>
+                    <h3 class="card-value">894</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card card-warning">
+                    <i class="bi bi-exclamation-triangle text-warning"></i>
+                    <p class="card-title">Marchés à Vérifier</p>
+                    <h3 class="card-value">217</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card card-danger">
+                    <i class="bi bi-x-circle text-danger"></i>
+                    <p class="card-title">Marchés Non Conformes</p>
+                    <h3 class="card-value">137</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Évolution des Marchés par Mois</h5>
+                        <div class="chart-actions">
+                            <div class="btn-group">
+                                <button class="btn btn-outline-primary btn-sm active">Mensuel</button>
+                                <button class="btn btn-outline-primary btn-sm">Trimestriel</button>
+                                <button class="btn btn-outline-primary btn-sm">Annuel</button>
+                            </div>
+                        </div>
+                    </div>
+                    <canvas id="marketChart" height="300"></canvas>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="chart-container">
+                    <div class="chart-header">
+                        <h5 class="chart-title">Répartition par Type</h5>
+                        <div class="dropdown">
+                            <button class="btn btn-outline-primary btn-sm dropdown-toggle" type="button" id="chartDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                                Tous types
+                            </button>
+                            <ul class="dropdown-menu" aria-labelledby="chartDropdown">
+                                <li><a class="dropdown-item" href="#">Construction</a></li>
+                                <li><a class="dropdown-item" href="#">Fournitures</a></li>
+                                <li><a class="dropdown-item" href="#">Services</a></li>
+                                <li><a class="dropdown-item" href="#">Équipements</a></li>
+                            </ul>
+                        </div>
+                    </div>
+                    <canvas id="typeChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gestion des procédures et types d'entreprise -->
+        <div class="row">
+            <div class="col-12">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h5 class="table-title">Gestion des données de référence</h5>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
+                                <i class="bi bi-plus-circle"></i> Ajouter
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="procedures-tab" data-bs-toggle="tab" data-bs-target="#procedures" type="button" role="tab" aria-controls="procedures" aria-selected="true">Procédures d'audit</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="types-tab" data-bs-toggle="tab" data-bs-target="#types" type="button" role="tab" aria-controls="types" aria-selected="false">Types d'entreprise</button>
+                        </li>
+                    </ul>
+                    
+                    <div class="tab-content" id="myTabContent">
+                        <!-- Tab Procedures -->
+                        <div class="tab-pane fade show active" id="procedures" role="tabpanel" aria-labelledby="procedures-tab">
+                            <table id="proceduresTable" class="table table-hover" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nom</th>
+                                        <th>Description</th>
+                                        <th>Statut</th>
+                                        <th>Date création</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>PROC-001</td>
+                                        <td>Audit financier</td>
+                                        <td>Vérification des documents financiers et comptables</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>15/03/2023</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PROC-002</td>
+                                        <td>Audit technique</td>
+                                        <td>Évaluation des aspects techniques et conformité</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>20/03/2023</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PROC-003</td>
+                                        <td>Audit administratif</td>
+                                        <td>Vérification des procédures administratives</td>
+                                        <td><span class="badge bg-secondary">Inactif</span></td>
+                                        <td>05/04/2023</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-success btn-action" title="Activer">
+                                                <i class="bi bi-play-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PROC-004</td>
+                                        <td>Audit environnemental</td>
+                                        <td>Évaluation de l'impact environnemental</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>12/04/2023</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>PROC-005</td>
+                                        <td>Audit social</td>
+                                        <td>Vérification des conditions sociales et droits des travailleurs</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>18/04/2023</td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- Tab Types -->
+                        <div class="tab-pane fade" id="types" role="tabpanel" aria-labelledby="types-tab">
+                            <table id="typesTable" class="table table-hover" style="width:100%">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nom</th>
+                                        <th>Description</th>
+                                        <th>Catégorie</th>
+                                        <th>Statut</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>TYPE-001</td>
+                                        <td>PME</td>
+                                        <td>Petites et Moyennes Entreprises</td>
+                                        <td>Entreprise</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>TYPE-002</td>
+                                        <td>Grande Entreprise</td>
+                                        <td>Entreprises de grande taille</td>
+                                        <td>Entreprise</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>TYPE-003</td>
+                                        <td>Entreprise Individuelle</td>
+                                        <td>Entreprise gérée par une seule personne</td>
+                                        <td>Entreprise</td>
+                                        <td><span class="badge bg-secondary">Inactif</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-success btn-action" title="Activer">
+                                                <i class="bi bi-play-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>TYPE-004</td>
+                                        <td>SARL</td>
+                                        <td>Société à Responsabilité Limitée</td>
+                                        <td>Société</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>TYPE-005</td>
+                                        <td>SA</td>
+                                        <td>Société Anonyme</td>
+                                        <td>Société</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>TYPE-006</td>
+                                        <td>SCS</td>
+                                        <td>Société en Commandite Simple</td>
+                                        <td>Société</td>
+                                        <td><span class="badge bg-success">Actif</span></td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                                <i class="bi bi-pause-circle"></i>
+                                            </button>
+                                            <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal pour ajouter un élément -->
+    <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addModalLabel">Ajouter un élément</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addForm">
+                        <div class="mb-3">
+                            <label for="elementType" class="form-label">Type d'élément</label>
+                            <select class="form-select" id="elementType">
+                                <option value="procedure">Procédure d'audit</option>
+                                <option value="type">Type d'entreprise</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="elementName" class="form-label">Nom</label>
+                            <input type="text" class="form-control" id="elementName" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="elementDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="elementDescription" rows="3"></textarea>
+                        </div>
+                        <div class="mb-3" id="categoryField" style="display: none;">
+                            <label for="elementCategory" class="form-label">Catégorie</label>
+                            <input type="text" class="form-control" id="elementCategory">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="saveElement">Enregistrer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check for saved theme preference or default to light
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            body.classList.replace('light-theme', 'dark-theme');
+            themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light-theme')) {
+                body.classList.replace('light-theme', 'dark-theme');
+                themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.replace('dark-theme', 'light-theme');
+                themeToggle.innerHTML = '<i class="bi bi-moon"></i>';
+                localStorage.setItem('theme', 'light');
+            }
+            updateChartColors();
+        });
+
+        // Mobile Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Charts
+        // Market Evolution Chart
+        const marketCtx = document.getElementById('marketChart').getContext('2d');
+        const marketChart = new Chart(marketCtx, {
+            type: 'line',
+            data: {
+                labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Jun', 'Jul', 'Aoû', 'Sep', 'Oct', 'Nov', 'Déc'],
+                datasets: [{
+                    label: 'Marchés Conformes',
+                    data: [65, 59, 80, 81, 56, 55, 70, 75, 82, 78, 85, 90],
+                    borderColor: '#34a853',
+                    backgroundColor: 'rgba(52, 168, 83, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    borderWidth: 3
+                }, {
+                    label: 'Marchés à Vérifier',
+                    data: [28, 48, 40, 19, 36, 27, 40, 35, 30, 25, 22, 20],
+                    borderColor: '#fbbc05',
+                    backgroundColor: 'rgba(251, 188, 5, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    borderWidth: 3
+                }, {
+                    label: 'Marchés Non Conformes',
+                    data: [12, 15, 10, 8, 12, 18, 15, 10, 8, 12, 10, 8],
+                    borderColor: '#ea4335',
+                    backgroundColor: 'rgba(234, 67, 53, 0.1)',
+                    tension: 0.3,
+                    fill: true,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                    },
+                    tooltip: {
+                        mode: 'index',
+                        intersect: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(0, 0, 0, 0.05)'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+
+        // Market Type Chart
+        const typeCtx = document.getElementById('typeChart').getContext('2d');
+        const typeChart = new Chart(typeCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Construction', 'Fournitures', 'Services', 'Équipements'],
+                datasets: [{
+                    data: [40, 25, 20, 15],
+                    backgroundColor: [
+                        '#1a73e8',
+                        '#34a853',
+                        '#fbbc05',
+                        '#ea4335'
+                    ],
+                    borderWidth: 0,
+                    hoverOffset: 15
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                    }
+                },
+                cutout: '65%'
+            }
+        });
+
+        // Update chart colors based on theme
+        function updateChartColors() {
+            const isDark = body.classList.contains('dark-theme');
+            const gridColor = isDark ? 'rgba(255, 255, 255, 0.1)' : 'rgba(0, 0, 0, 0.05)';
+            const textColor = isDark ? '#e2e8f0' : '#334155';
+            
+            // Update line chart
+            marketChart.options.scales.x.grid.color = gridColor;
+            marketChart.options.scales.y.grid.color = gridColor;
+            marketChart.options.scales.x.ticks.color = textColor;
+            marketChart.options.scales.y.ticks.color = textColor;
+            marketChart.options.plugins.legend.labels.color = textColor;
+            
+            // Update doughnut chart
+            typeChart.options.plugins.legend.labels.color = textColor;
+            
+            marketChart.update();
+            typeChart.update();
+        }
+
+        // Initialize chart colors
+        updateChartColors();
+
+        // Initialize all dropdowns
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'))
+        var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl)
+        });
+
+        // Initialize DataTables
+        $(document).ready(function() {
+            $('#proceduresTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json'
+                },
+                responsive: true
+            });
+            
+            $('#typesTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json'
+                },
+                responsive: true
+            });
+        });
+
+        // Gestion du modal d'ajout
+        document.getElementById('elementType').addEventListener('change', function() {
+            const categoryField = document.getElementById('categoryField');
+            if (this.value === 'type') {
+                categoryField.style.display = 'block';
+            } else {
+                categoryField.style.display = 'none';
+            }
+        });
+
+        document.getElementById('saveElement').addEventListener('click', function() {
+            // Ici, vous pouvez ajouter la logique pour sauvegarder l'élément
+            alert('Élément ajouté avec succès!');
+            // Fermer le modal
+            var addModal = bootstrap.Modal.getInstance(document.getElementById('addModal'));
+            addModal.hide();
+            // Réinitialiser le formulaire
+            document.getElementById('addForm').reset();
+        });
+
+        // Actions pour les boutons de modification, suppression et désactivation
+        document.querySelectorAll('.btn-action').forEach(button => {
+            button.addEventListener('click', function() {
+                const action = this.title;
+                const row = this.closest('tr');
+                const id = row.cells[0].textContent;
+                const name = row.cells[1].textContent;
+                
+                if (action === 'Modifier') {
+                    alert(`Modification de ${name} (${id})`);
+                    // Ici, vous pouvez ouvrir un modal de modification
+                } else if (action === 'Supprimer') {
+                    if (confirm(`Êtes-vous sûr de vouloir supprimer ${name} (${id}) ?`)) {
+                        alert(`${name} (${id}) a été supprimé`);
+                        // Ici, vous pouvez ajouter la logique de suppression
+                    }
+                } else if (action === 'Désactiver' || action === 'Activer') {
+                    const newStatus = action === 'Désactiver' ? 'Inactif' : 'Actif';
+                    alert(`${name} (${id}) a été ${action.toLowerCase()}é`);
+                    // Ici, vous pouvez ajouter la logique de changement de statut
+                }
+            });
+        });
+    </script>
+</body>
+</html>

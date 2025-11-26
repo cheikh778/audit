@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditSN - Gestion des Équipes</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary-color: #34a853;
+            --accent-color: #fbbc05;
+            --warning-color: #ea4335;
+            --light-bg: #f8fafc;
+            --dark-bg: #0f172a;
+            --card-bg: #ffffff;
+            --dark-card-bg: #1e293b;
+            --text-color: #334155;
+            --dark-text-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --transition-speed: 0.4s;
+            --border-radius: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .light-theme {
+            --bg-color: var(--light-bg);
+            --card-bg-color: var(--card-bg);
+            --text-color: var(--text-color);
+            --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            --border-color: #e2e8f0;
+            --hover-color: #f1f5f9;
+        }
+
+        .dark-theme {
+            --bg-color: var(--dark-bg);
+            --card-bg-color: var(--dark-card-bg);
+            --text-color: var(--dark-text-color);
+            --sidebar-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            --border-color: #334155;
+            --hover-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all var(--transition-speed);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-logo h3 {
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-logo span {
+            color: var(--secondary-color);
+        }
+
+        .sidebar-logo p {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 30px 30px 0;
+            margin: 0 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary-color);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu a:hover::before, .sidebar-menu a.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-menu i {
+            margin-right: 12px;
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-menu .badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            transition: margin-left var(--transition-speed);
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .notification-dropdown, .user-dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .dropdown-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 10px 0;
+            background: var(--card-bg-color);
+            min-width: 280px;
+            transform: translateY(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 10px 20px;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 10px 0;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 0;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        .table-actions .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--text-color);
+        }
+
+        .table thead th {
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            padding: 15px 25px;
+            background: var(--hover-color);
+        }
+
+        .table tbody td {
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: var(--hover-color);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            padding: 5px 10px;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* DataTables Customization */
+        .dataTables_wrapper {
+            padding: 0 25px 25px;
+        }
+
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--text-color) !important;
+            background: var(--card-bg-color) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: var(--primary-color) !important;
+            color: white !important;
+            border: 1px solid var(--primary-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: var(--hover-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.4s;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stats-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stats-card i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .stats-card .card-title {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stats-card .card-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Modal Customization */
+        .modal-content {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 25px;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 20px 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+            outline: none;
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.3);
+        }
+
+        /* Team Avatar in Table */
+        .team-avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+
+        .team-info-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Team Members Display */
+        .team-members {
+            display: flex;
+            align-items: center;
+        }
+
+        .member-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.8rem;
+            margin-left: -8px;
+            border: 2px solid var(--card-bg-color);
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        }
+
+        .member-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .more-members {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--hover-color);
+            color: var(--text-color);
+            font-size: 0.8rem;
+            margin-left: -8px;
+            border: 2px solid var(--card-bg-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-logo h3 span {
+                display: none;
+            }
+
+            .sidebar-logo p {
+                display: none;
+            }
+
+            .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu .badge {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .search-box {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .search-box {
+                width: 100%;
+                margin-bottom: 0;
+            }
+
+            .menu-toggle {
+                display: block !important;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1100;
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.3rem;
+                box-shadow: var(--shadow-lg);
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Fix for dropdown positioning */
+        .dropdown-menu[data-bs-popper] {
+            left: auto;
+            right: 0;
+            margin-top: 10px;
+        }
+
+        /* Animation for cards on load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-card, .table-container {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Tag Input for Members */
+        .tag-input {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            padding: 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background-color: var(--card-bg-color);
+        }
+
+        .tag {
+            display: flex;
+            align-items: center;
+            background: var(--primary-color);
+            color: white;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+        }
+
+        .tag-remove {
+            margin-left: 5px;
+            cursor: pointer;
+        }
+
+        .tag-input input {
+            border: none;
+            background: transparent;
+            color: var(--text-color);
+            flex-grow: 1;
+            min-width: 100px;
+            outline: none;
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h3>Audit<span>SN</span></h3>
+            <p>Plateforme d'Audit des Marchés Publics</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#"><i class="bi bi-speedometer2"></i> <span>Tableau de Bord</span></a></li>
+            <li><a href="#"><i class="bi bi-clipboard-check"></i> <span>Liste des Audits</span></a></li>
+            <li><a href="#"><i class="bi bi-file-earmark-text"></i> <span>Rapports Générés</span></a></li>
+            <li><a href="#"><i class="bi bi-paperclip"></i> <span>Pièces Jointes</span></a></li>
+            <li><a href="#"><i class="bi bi-plus-circle"></i> <span>Nouvel Audit</span></a></li>
+            <li><a href="#"><i class="bi bi-people"></i> <span>Utilisateurs</span></a></li>
+            <li><a href="#" class="active"><i class="bi bi-people-fill"></i> <span>Équipes</span> <span class="badge bg-primary">8</span></a></li>
+            <li><a href="#"><i class="bi bi-building"></i> <span>Marchés Publics</span></a></li>
+            <li><a href="#"><i class="bi bi-gear"></i> <span>Paramètres</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-avatar">AD</div>
+            <div class="user-details mt-2">
+                <div class="user-name">Admin User</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <button class="menu-toggle">
+            <i class="bi bi-list"></i>
+        </button>
+        
+        <div class="topbar">
+            <div class="page-title">
+                <h1>Gestion des Équipes</h1>
+                <p>Créez et gérez les équipes d'audit</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Rechercher une équipe...">
+                </div>
+                
+                <div class="notification-dropdown">
+                    <button class="dropdown-toggle" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="notificationDropdown">
+                        <div class="dropdown-header">Notifications</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-exclamation-triangle text-warning"></i>
+                            <div>
+                                <div>Nouvelle alerte de conformité</div>
+                                <small>Il y a 5 min</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-file-earmark-plus text-primary"></i>
+                            <div>
+                                <div>Nouveau rapport généré</div>
+                                <small>Il y a 1 heure</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <div>
+                                <div>Audit terminé</div>
+                                <small>Il y a 2 heures</small>
+                            </div>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-center" href="#">Voir toutes les notifications</a>
+                    </div>
+                </div>
+                
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="bi bi-moon"></i>
+                </button>
+                
+                <div class="user-dropdown">
+                    <button class="dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="userDropdown">
+                        <div class="dropdown-header">Mon Compte</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-person"></i>
+                            Profil
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-gear"></i>
+                            Paramètres
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-question-circle"></i>
+                            Aide & Support
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques des équipes -->
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-people-fill text-primary"></i>
+                    <p class="card-title">Total Équipes</p>
+                    <h3 class="card-value">8</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-person-check text-success"></i>
+                    <p class="card-title">Équipes Actives</p>
+                    <h3 class="card-value">6</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-person-x text-warning"></i>
+                    <p class="card-title">Équipes Inactives</p>
+                    <h3 class="card-value">2</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-people text-info"></i>
+                    <p class="card-title">Membres Moyens</p>
+                    <h3 class="card-value">4</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des Équipes -->
+        <div class="row">
+            <div class="col-12">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h5 class="table-title">Toutes les équipes</h5>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTeamModal">
+                                <i class="bi bi-plus-circle"></i> Nouvelle Équipe
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <table id="teamsTable" class="table table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Équipe</th>
+                                <th>Chef d'équipe</th>
+                                <th>Membres</th>
+                                <th>Projets assignés</th>
+                                <th>Date de création</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="team-info-cell">
+                                        <div class="team-avatar-sm" style="background: linear-gradient(135deg, #1a73e8, #34a853);">EA</div>
+                                        <div>
+                                            <div class="fw-bold">Équipe Audit A</div>
+                                            <small class="text-muted">Audit des marchés publics</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>M. Diallo</td>
+                                <td>
+                                    <div class="team-members">
+                                        <div class="member-avatar">MD</div>
+                                        <div class="member-avatar">AN</div>
+                                        <div class="member-avatar">BS</div>
+                                        <div class="more-members">+2</div>
+                                    </div>
+                                </td>
+                                <td>4</td>
+                                <td>15/03/2023</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteTeamModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="team-info-cell">
+                                        <div class="team-avatar-sm" style="background: linear-gradient(135deg, #fbbc05, #ea4335);">EC</div>
+                                        <div>
+                                            <div class="fw-bold">Équipe Contrôle</div>
+                                            <small class="text-muted">Contrôle qualité</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Mme. Ndiaye</td>
+                                <td>
+                                    <div class="team-members">
+                                        <div class="member-avatar">AN</div>
+                                        <div class="member-avatar">KD</div>
+                                        <div class="more-members">+1</div>
+                                    </div>
+                                </td>
+                                <td>3</td>
+                                <td>22/04/2023</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteTeamModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="team-info-cell">
+                                        <div class="team-avatar-sm" style="background: linear-gradient(135deg, #34a853, #1a73e8);">ET</div>
+                                        <div>
+                                            <div class="fw-bold">Équipe Technique</div>
+                                            <small class="text-muted">Support technique</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>M. Sarr</td>
+                                <td>
+                                    <div class="team-members">
+                                        <div class="member-avatar">BS</div>
+                                        <div class="member-avatar">AF</div>
+                                        <div class="more-members">+3</div>
+                                    </div>
+                                </td>
+                                <td>6</td>
+                                <td>10/02/2023</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteTeamModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="team-info-cell">
+                                        <div class="team-avatar-sm" style="background: linear-gradient(135deg, #ea4335, #fbbc05);">ED</div>
+                                        <div>
+                                            <div class="fw-bold">Équipe Documentation</div>
+                                            <small class="text-muted">Gestion documentaire</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>Mme. Diop</td>
+                                <td>
+                                    <div class="team-members">
+                                        <div class="member-avatar">KD</div>
+                                        <div class="member-avatar">MD</div>
+                                    </div>
+                                </td>
+                                <td>2</td>
+                                <td>05/05/2023</td>
+                                <td><span class="badge bg-warning">Inactive</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success btn-action" title="Activer">
+                                        <i class="bi bi-play-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteTeamModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="team-info-cell">
+                                        <div class="team-avatar-sm" style="background: linear-gradient(135deg, #9333ea, #1a73e8);">EA2</div>
+                                        <div>
+                                            <div class="fw-bold">Équipe Audit B</div>
+                                            <small class="text-muted">Audit financier</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>M. Fall</td>
+                                <td>
+                                    <div class="team-members">
+                                        <div class="member-avatar">AF</div>
+                                        <div class="member-avatar">AN</div>
+                                        <div class="member-avatar">BS</div>
+                                        <div class="more-members">+1</div>
+                                    </div>
+                                </td>
+                                <td>5</td>
+                                <td>18/06/2023</td>
+                                <td><span class="badge bg-success">Active</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteTeamModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal d'ajout d'équipe -->
+    <div class="modal fade" id="addTeamModal" tabindex="-1" aria-labelledby="addTeamModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addTeamModalLabel">Nouvelle Équipe</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addTeamForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="teamName" class="form-label">Nom de l'équipe *</label>
+                                <input type="text" class="form-control" id="teamName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="teamCode" class="form-label">Code d'équipe *</label>
+                                <input type="text" class="form-control" id="teamCode" required>
+                                <div class="form-text">Code unique pour identifier l'équipe</div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="teamDescription" class="form-label">Description</label>
+                            <textarea class="form-control" id="teamDescription" rows="3"></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="teamLeader" class="form-label">Chef d'équipe *</label>
+                                <select class="form-select" id="teamLeader" required>
+                                    <option value="">Sélectionner un chef d'équipe</option>
+                                    <option value="mdiallo">M. Diallo</option>
+                                    <option value="andiaye">Mme. Ndiaye</option>
+                                    <option value="bsarr">M. Sarr</option>
+                                    <option value="kdiop">Mme. Diop</option>
+                                    <option value="afall">M. Fall</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="teamDepartment" class="form-label">Département</label>
+                                <select class="form-select" id="teamDepartment">
+                                    <option value="">Sélectionner un département</option>
+                                    <option value="audit">Audit</option>
+                                    <option value="controle">Contrôle qualité</option>
+                                    <option value="technique">Technique</option>
+                                    <option value="documentation">Documentation</option>
+                                    <option value="finance">Finance</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Membres de l'équipe *</label>
+                            <div class="tag-input" id="teamMembersInput">
+                                <!-- Les tags seront ajoutés dynamiquement ici -->
+                                <input type="text" id="memberSearch" placeholder="Rechercher un utilisateur...">
+                            </div>
+                            <div class="form-text">Sélectionnez les membres de l'équipe</div>
+                            <div class="mt-2" id="availableMembers">
+                                <div class="d-flex flex-wrap gap-2">
+                                    <span class="badge bg-light text-dark user-badge" data-user="mdiallo">M. Diallo</span>
+                                    <span class="badge bg-light text-dark user-badge" data-user="andiaye">Mme. Ndiaye</span>
+                                    <span class="badge bg-light text-dark user-badge" data-user="bsarr">M. Sarr</span>
+                                    <span class="badge bg-light text-dark user-badge" data-user="kdiop">Mme. Diop</span>
+                                    <span class="badge bg-light text-dark user-badge" data-user="afall">M. Fall</span>
+                                    <span class="badge bg-light text-dark user-badge" data-user="admin">Admin User</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="teamProjects" class="form-label">Projets assignés</label>
+                            <select class="form-select" id="teamProjects" multiple>
+                                <option value="projet1">Audit Marché Public 2023-001</option>
+                                <option value="projet2">Contrôle Qualité Q3-2023</option>
+                                <option value="projet3">Audit Financier Entreprise X</option>
+                                <option value="projet4">Vérification Conformité Réglementaire</option>
+                                <option value="projet5">Évaluation Performance Fournisseurs</option>
+                            </select>
+                            <div class="form-text">Maintenez Ctrl (Cmd sur Mac) pour sélectionner plusieurs projets</div>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="teamActive" checked>
+                            <label class="form-check-label" for="teamActive">
+                                Équipe active
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="saveTeam">Créer l'équipe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de suppression -->
+    <div class="modal fade" id="deleteTeamModal" tabindex="-1" aria-labelledby="deleteTeamModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteTeamModalLabel">Confirmation de suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer cette équipe ? Cette action est irréversible.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteTeam">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check for saved theme preference or default to light
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            body.classList.replace('light-theme', 'dark-theme');
+            themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light-theme')) {
+                body.classList.replace('light-theme', 'dark-theme');
+                themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.replace('dark-theme', 'light-theme');
+                themeToggle.innerHTML = '<i class="bi bi-moon"></i>';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Initialize DataTables
+        $(document).ready(function() {
+            $('#teamsTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json'
+                },
+                responsive: true,
+                pageLength: 10,
+                order: [[0, 'asc']]
+            });
+        });
+
+        // Gestion de l'ajout d'équipe
+        document.getElementById('saveTeam').addEventListener('click', function() {
+            // Ici, vous pouvez ajouter la logique pour sauvegarder l'équipe
+            alert('Équipe créée avec succès!');
+            // Fermer le modal
+            var addModal = bootstrap.Modal.getInstance(document.getElementById('addTeamModal'));
+            addModal.hide();
+            // Réinitialiser le formulaire
+            document.getElementById('addTeamForm').reset();
+            // Réinitialiser les tags de membres
+            const tagInput = document.getElementById('teamMembersInput');
+            const tags = tagInput.querySelectorAll('.tag');
+            tags.forEach(tag => tag.remove());
+        });
+
+        // Gestion de la suppression
+        document.getElementById('confirmDeleteTeam').addEventListener('click', function() {
+            // Ici, vous pouvez ajouter la logique pour supprimer l'équipe
+            alert('Équipe supprimée avec succès!');
+            // Fermer le modal
+            var deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteTeamModal'));
+            deleteModal.hide();
+        });
+
+        // Gestion des actions des boutons
+        document.querySelectorAll('.btn-action').forEach(button => {
+            button.addEventListener('click', function() {
+                const action = this.title;
+                const row = this.closest('tr');
+                const teamName = row.cells[0].querySelector('.fw-bold').textContent;
+                
+                if (action === 'Modifier') {
+                    // Ouvrir le modal de modification
+                    alert(`Modification de l'équipe: ${teamName}`);
+                } else if (action === 'Désactiver' || action === 'Activer') {
+                    const newStatus = action === 'Désactiver' ? 'Inactive' : 'Active';
+                    alert(`${teamName} a été ${action.toLowerCase()}ée`);
+                    // Ici, vous pouvez ajouter la logique de changement de statut
+                }
+            });
+        });
+
+        // Initialiser tous les dropdowns
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'))
+        var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl)
+        });
+
+        // Gestion des tags pour les membres d'équipe
+        const teamMembersInput = document.getElementById('teamMembersInput');
+        const memberSearch = document.getElementById('memberSearch');
+        const availableMembers = document.querySelectorAll('.user-badge');
+
+        // Ajouter un membre lorsqu'on clique sur un badge
+        availableMembers.forEach(badge => {
+            badge.addEventListener('click', function() {
+                const userName = this.getAttribute('data-user');
+                const userText = this.textContent;
+                
+                // Vérifier si le membre est déjà ajouté
+                const existingTags = teamMembersInput.querySelectorAll('.tag');
+                let alreadyAdded = false;
+                
+                existingTags.forEach(tag => {
+                    if (tag.getAttribute('data-user') === userName) {
+                        alreadyAdded = true;
+                    }
+                });
+                
+                if (!alreadyAdded) {
+                    addMemberTag(userName, userText);
+                }
+            });
+        });
+
+        // Fonction pour ajouter un tag de membre
+        function addMemberTag(userName, userText) {
+            const tag = document.createElement('div');
+            tag.className = 'tag';
+            tag.setAttribute('data-user', userName);
+            tag.innerHTML = `
+                ${userText}
+                <span class="tag-remove">&times;</span>
+            `;
+            
+            // Ajouter le tag avant le champ de recherche
+            teamMembersInput.insertBefore(tag, memberSearch);
+            
+            // Gérer la suppression du tag
+            const removeBtn = tag.querySelector('.tag-remove');
+            removeBtn.addEventListener('click', function() {
+                tag.remove();
+            });
+        }
+
+        // Recherche de membres
+        memberSearch.addEventListener('input', function() {
+            const searchTerm = this.value.toLowerCase();
+            
+            availableMembers.forEach(badge => {
+                const userName = badge.textContent.toLowerCase();
+                if (userName.includes(searchTerm)) {
+                    badge.style.display = 'inline-block';
+                } else {
+                    badge.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

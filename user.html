@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuditSN - Gestion des Utilisateurs</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.3/font/bootstrap-icons.css">
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <style>
+        :root {
+            --primary-color: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary-color: #34a853;
+            --accent-color: #fbbc05;
+            --warning-color: #ea4335;
+            --light-bg: #f8fafc;
+            --dark-bg: #0f172a;
+            --card-bg: #ffffff;
+            --dark-card-bg: #1e293b;
+            --text-color: #334155;
+            --dark-text-color: #e2e8f0;
+            --sidebar-width: 280px;
+            --transition-speed: 0.4s;
+            --border-radius: 12px;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+
+        .light-theme {
+            --bg-color: var(--light-bg);
+            --card-bg-color: var(--card-bg);
+            --text-color: var(--text-color);
+            --sidebar-bg: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+            --border-color: #e2e8f0;
+            --hover-color: #f1f5f9;
+        }
+
+        .dark-theme {
+            --bg-color: var(--dark-bg);
+            --card-bg-color: var(--dark-card-bg);
+            --text-color: var(--dark-text-color);
+            --sidebar-bg: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+            --border-color: #334155;
+            --hover-color: #334155;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color var(--transition-speed), color var(--transition-speed);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            box-shadow: var(--shadow-lg);
+            z-index: 1000;
+            transition: all var(--transition-speed);
+            padding: 20px 0;
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--border-color);
+        }
+
+        .sidebar-logo {
+            text-align: center;
+            padding: 0 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 25px;
+        }
+
+        .sidebar-logo h3 {
+            font-weight: 800;
+            color: var(--primary-color);
+            margin-bottom: 0;
+            font-size: 1.8rem;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-logo span {
+            color: var(--secondary-color);
+        }
+
+        .sidebar-logo p {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+            position: relative;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            padding: 14px 25px;
+            color: var(--text-color);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            border-radius: 0 30px 30px 0;
+            margin: 0 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-menu a::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 4px;
+            background: var(--primary-color);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar-menu a:hover, .sidebar-menu a.active {
+            background-color: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .sidebar-menu a:hover::before, .sidebar-menu a.active::before {
+            transform: scaleY(1);
+        }
+
+        .sidebar-menu i {
+            margin-right: 12px;
+            font-size: 1.3rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .sidebar-menu .badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+        }
+
+        .sidebar-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            transition: margin-left var(--transition-speed);
+            min-height: 100vh;
+        }
+
+        /* Topbar */
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .page-title h1 {
+            font-weight: 700;
+            font-size: 1.8rem;
+            color: var(--text-color);
+            margin-bottom: 5px;
+        }
+
+        .page-title p {
+            color: var(--text-color);
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .search-box {
+            position: relative;
+            width: 320px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border-radius: 30px;
+            border: 1px solid var(--border-color);
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+        }
+
+        .search-box i {
+            position: absolute;
+            left: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .theme-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+        }
+
+        .theme-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .notification-dropdown, .user-dropdown {
+            position: relative;
+        }
+
+        .dropdown-toggle {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: var(--text-color);
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: var(--shadow);
+            position: relative;
+        }
+
+        .dropdown-toggle:hover {
+            background: var(--hover-color);
+            transform: translateY(-2px);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--warning-color);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .dropdown-menu {
+            border: none;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            padding: 10px 0;
+            background: var(--card-bg-color);
+            min-width: 280px;
+            transform: translateY(10px);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s;
+            display: block;
+        }
+
+        .dropdown-menu.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-header {
+            padding: 10px 20px;
+            font-weight: 600;
+            color: var(--text-color);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .dropdown-item {
+            padding: 12px 20px;
+            color: var(--text-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background: var(--hover-color);
+            color: var(--primary-color);
+        }
+
+        .dropdown-item i {
+            font-size: 1.1rem;
+            width: 20px;
+        }
+
+        .dropdown-divider {
+            border-top: 1px solid var(--border-color);
+            margin: 10px 0;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .user-details {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .user-role {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        /* Table */
+        .table-container {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 0;
+            margin-bottom: 25px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .table-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .table-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-color);
+            margin-bottom: 0;
+        }
+
+        .table-actions .btn {
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+
+        .table {
+            margin-bottom: 0;
+            color: var(--text-color);
+        }
+
+        .table thead th {
+            border-bottom: 1px solid var(--border-color);
+            font-weight: 600;
+            padding: 15px 25px;
+            background: var(--hover-color);
+        }
+
+        .table tbody td {
+            padding: 15px 25px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .table tbody tr:hover {
+            background: var(--hover-color);
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        /* Action buttons */
+        .btn-action {
+            padding: 5px 10px;
+            margin: 0 2px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+        }
+
+        /* DataTables Customization */
+        .dataTables_wrapper {
+            padding: 0 25px 25px;
+        }
+
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter,
+        .dataTables_wrapper .dataTables_info,
+        .dataTables_wrapper .dataTables_paginate {
+            color: var(--text-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_filter input {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            padding: 5px 10px;
+        }
+
+        .dataTables_wrapper .dataTables_length select {
+            background-color: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--text-color) !important;
+            background: var(--card-bg-color) !important;
+            border: 1px solid var(--border-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+        .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+            background: var(--primary-color) !important;
+            color: white !important;
+            border: 1px solid var(--primary-color) !important;
+        }
+
+        .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+            background: var(--hover-color) !important;
+            color: var(--text-color) !important;
+        }
+
+        /* Stats Cards */
+        .stats-card {
+            background: var(--card-bg-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 25px;
+            transition: all 0.4s;
+            border: 1px solid var(--border-color);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stats-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s;
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .stats-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .stats-card i {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            opacity: 0.9;
+        }
+
+        .stats-card .card-title {
+            font-size: 0.9rem;
+            color: var(--text-color);
+            opacity: 0.7;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .stats-card .card-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 0;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Modal Customization */
+        .modal-content {
+            background: var(--card-bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--border-color);
+            padding: 20px 25px;
+        }
+
+        .modal-title {
+            font-weight: 700;
+            color: var(--text-color);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--border-color);
+            padding: 20px 25px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-color);
+            margin-bottom: 8px;
+        }
+
+        .form-control, .form-select {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            background-color: var(--card-bg-color);
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.2);
+            outline: none;
+        }
+
+        .form-text {
+            font-size: 0.85rem;
+            color: var(--text-color);
+            opacity: 0.7;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            border: none;
+            border-radius: 8px;
+            padding: 12px 25px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(26, 115, 232, 0.3);
+        }
+
+        /* User Avatar in Table */
+        .user-avatar-sm {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-right: 10px;
+        }
+
+        .user-info-cell {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .sidebar {
+                width: 250px;
+            }
+            
+            .main-content {
+                margin-left: 250px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+
+            .sidebar-logo h3 span {
+                display: none;
+            }
+
+            .sidebar-logo p {
+                display: none;
+            }
+
+            .sidebar-menu a span {
+                display: none;
+            }
+
+            .sidebar-menu .badge {
+                display: none;
+            }
+
+            .main-content {
+                margin-left: 80px;
+            }
+            
+            .search-box {
+                width: 250px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .topbar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+                margin-bottom: 20px;
+            }
+
+            .topbar-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .search-box {
+                width: 100%;
+                margin-bottom: 0;
+            }
+
+            .menu-toggle {
+                display: block !important;
+                position: fixed;
+                top: 20px;
+                left: 20px;
+                z-index: 1100;
+                background: var(--primary-color);
+                color: white;
+                border: none;
+                border-radius: 50%;
+                width: 50px;
+                height: 50px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: 1.3rem;
+                box-shadow: var(--shadow-lg);
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary-dark);
+        }
+
+        /* Fix for dropdown positioning */
+        .dropdown-menu[data-bs-popper] {
+            left: auto;
+            right: 0;
+            margin-top: 10px;
+        }
+
+        /* Animation for cards on load */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats-card, .table-container {
+            animation: fadeInUp 0.5s ease-out;
+        }
+    </style>
+</head>
+<body class="light-theme">
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <h3>Audit<span>SN</span></h3>
+            <p>Plateforme d'Audit des Marchés Publics</p>
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#"><i class="bi bi-speedometer2"></i> <span>Tableau de Bord</span></a></li>
+            <li><a href="#"><i class="bi bi-clipboard-check"></i> <span>Liste des Audits</span></a></li>
+            <li><a href="#"><i class="bi bi-file-earmark-text"></i> <span>Rapports Générés</span></a></li>
+            <li><a href="#"><i class="bi bi-paperclip"></i> <span>Pièces Jointes</span></a></li>
+            <li><a href="#"><i class="bi bi-plus-circle"></i> <span>Nouvel Audit</span></a></li>
+            <li><a href="#" class="active"><i class="bi bi-people"></i> <span>Utilisateurs</span> <span class="badge bg-primary">24</span></a></li>
+            <li><a href="#"><i class="bi bi-building"></i> <span>Marchés Publics</span></a></li>
+            <li><a href="#"><i class="bi bi-gear"></i> <span>Paramètres</span></a></li>
+        </ul>
+        <div class="sidebar-footer">
+            <div class="user-avatar">AD</div>
+            <div class="user-details mt-2">
+                <div class="user-name">Admin User</div>
+                <div class="user-role">Administrateur</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <button class="menu-toggle">
+            <i class="bi bi-list"></i>
+        </button>
+        
+        <div class="topbar">
+            <div class="page-title">
+                <h1>Gestion des Utilisateurs</h1>
+                <p>Gérez les utilisateurs et leurs permissions</p>
+            </div>
+            <div class="topbar-actions">
+                <div class="search-box">
+                    <i class="bi bi-search"></i>
+                    <input type="text" placeholder="Rechercher un utilisateur...">
+                </div>
+                
+                <div class="notification-dropdown">
+                    <button class="dropdown-toggle" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge">3</span>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="notificationDropdown">
+                        <div class="dropdown-header">Notifications</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-exclamation-triangle text-warning"></i>
+                            <div>
+                                <div>Nouvelle alerte de conformité</div>
+                                <small>Il y a 5 min</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-file-earmark-plus text-primary"></i>
+                            <div>
+                                <div>Nouveau rapport généré</div>
+                                <small>Il y a 1 heure</small>
+                            </div>
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-check-circle text-success"></i>
+                            <div>
+                                <div>Audit terminé</div>
+                                <small>Il y a 2 heures</small>
+                            </div>
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item text-center" href="#">Voir toutes les notifications</a>
+                    </div>
+                </div>
+                
+                <button class="theme-toggle" id="themeToggle">
+                    <i class="bi bi-moon"></i>
+                </button>
+                
+                <div class="user-dropdown">
+                    <button class="dropdown-toggle" type="button" id="userDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                        <i class="bi bi-person-circle"></i>
+                    </button>
+                    <div class="dropdown-menu" aria-labelledby="userDropdown">
+                        <div class="dropdown-header">Mon Compte</div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-person"></i>
+                            Profil
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-gear"></i>
+                            Paramètres
+                        </a>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-question-circle"></i>
+                            Aide & Support
+                        </a>
+                        <div class="dropdown-divider"></div>
+                        <a class="dropdown-item" href="#">
+                            <i class="bi bi-box-arrow-right"></i>
+                            Déconnexion
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques des utilisateurs -->
+        <div class="row">
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-people text-primary"></i>
+                    <p class="card-title">Total Utilisateurs</p>
+                    <h3 class="card-value">24</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-person-check text-success"></i>
+                    <p class="card-title">Utilisateurs Actifs</p>
+                    <h3 class="card-value">18</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-person-x text-warning"></i>
+                    <p class="card-title">Utilisateurs Inactifs</p>
+                    <h3 class="card-value">4</h3>
+                </div>
+            </div>
+            <div class="col-xl-3 col-md-6">
+                <div class="stats-card">
+                    <i class="bi bi-shield-check text-info"></i>
+                    <p class="card-title">Administrateurs</p>
+                    <h3 class="card-value">2</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liste des Utilisateurs -->
+        <div class="row">
+            <div class="col-12">
+                <div class="table-container">
+                    <div class="table-header">
+                        <h5 class="table-title">Tous les utilisateurs</h5>
+                        <div class="table-actions">
+                            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                                <i class="bi bi-plus-circle"></i> Nouvel Utilisateur
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <table id="usersTable" class="table table-hover" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Email</th>
+                                <th>Rôle</th>
+                                <th>Département</th>
+                                <th>Dernière connexion</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <div class="user-info-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #1a73e8, #34a853);">AD</div>
+                                        <div>
+                                            <div class="fw-bold">Admin User</div>
+                                            <small class="text-muted">admin</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>admin@auditsn.sn</td>
+                                <td><span class="badge bg-danger">Administrateur</span></td>
+                                <td>Direction</td>
+                                <td>15/06/2023 14:30</td>
+                                <td><span class="badge bg-success">Actif</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #fbbc05, #ea4335);">MD</div>
+                                        <div>
+                                            <div class="fw-bold">M. Diallo</div>
+                                            <small class="text-muted">mdiallo</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>mdiallo@auditsn.sn</td>
+                                <td><span class="badge bg-primary">Auditeur</span></td>
+                                <td>Audit</td>
+                                <td>14/06/2023 10:15</td>
+                                <td><span class="badge bg-success">Actif</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #34a853, #1a73e8);">AN</div>
+                                        <div>
+                                            <div class="fw-bold">Mme. Ndiaye</div>
+                                            <small class="text-muted">andiaye</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>andiaye@auditsn.sn</td>
+                                <td><span class="badge bg-primary">Auditeur</span></td>
+                                <td>Audit</td>
+                                <td>13/06/2023 16:45</td>
+                                <td><span class="badge bg-success">Actif</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #ea4335, #fbbc05);">BS</div>
+                                        <div>
+                                            <div class="fw-bold">M. Sarr</div>
+                                            <small class="text-muted">bsarr</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>bsarr@auditsn.sn</td>
+                                <td><span class="badge bg-info">Consultant</span></td>
+                                <td>Analyse</td>
+                                <td>12/06/2023 09:20</td>
+                                <td><span class="badge bg-success">Actif</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #9333ea, #1a73e8);">KD</div>
+                                        <div>
+                                            <div class="fw-bold">Mme. Diop</div>
+                                            <small class="text-muted">kdiop</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>kdiop@auditsn.sn</td>
+                                <td><span class="badge bg-secondary">Lecteur</span></td>
+                                <td>Documentation</td>
+                                <td>10/06/2023 11:30</td>
+                                <td><span class="badge bg-warning">Inactif</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-success btn-action" title="Activer">
+                                        <i class="bi bi-play-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <div class="user-info-cell">
+                                        <div class="user-avatar-sm" style="background: linear-gradient(135deg, #16a34a, #ea4335);">AF</div>
+                                        <div>
+                                            <div class="fw-bold">M. Fall</div>
+                                            <small class="text-muted">afall</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>afall@auditsn.sn</td>
+                                <td><span class="badge bg-primary">Auditeur</span></td>
+                                <td>Audit</td>
+                                <td>08/06/2023 15:10</td>
+                                <td><span class="badge bg-success">Actif</span></td>
+                                <td>
+                                    <button class="btn btn-sm btn-outline-primary btn-action" title="Modifier">
+                                        <i class="bi bi-pencil"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning btn-action" title="Désactiver">
+                                        <i class="bi bi-pause-circle"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger btn-action" title="Supprimer" data-bs-toggle="modal" data-bs-target="#deleteUserModal">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal d'ajout d'utilisateur -->
+    <div class="modal fade" id="addUserModal" tabindex="-1" aria-labelledby="addUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="addUserModalLabel">Nouvel Utilisateur</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="addUserForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="userFirstName" class="form-label">Prénom *</label>
+                                <input type="text" class="form-control" id="userFirstName" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="userLastName" class="form-label">Nom *</label>
+                                <input type="text" class="form-control" id="userLastName" required>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userEmail" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="userEmail" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userUsername" class="form-label">Nom d'utilisateur *</label>
+                            <input type="text" class="form-control" id="userUsername" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userPassword" class="form-label">Mot de passe *</label>
+                            <input type="password" class="form-control" id="userPassword" required>
+                            <div class="form-text">Minimum 8 caractères avec lettres et chiffres</div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userRole" class="form-label">Rôle *</label>
+                            <select class="form-select" id="userRole" required>
+                                <option value="">Sélectionner un rôle</option>
+                                <option value="admin">Administrateur</option>
+                                <option value="auditor">Auditeur</option>
+                                <option value="consultant">Consultant</option>
+                                <option value="viewer">Lecteur</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userDepartment" class="form-label">Département</label>
+                            <select class="form-select" id="userDepartment">
+                                <option value="">Sélectionner un département</option>
+                                <option value="direction">Direction</option>
+                                <option value="audit">Audit</option>
+                                <option value="analyse">Analyse</option>
+                                <option value="documentation">Documentation</option>
+                                <option value="technique">Technique</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="userPhone" class="form-label">Téléphone</label>
+                            <input type="tel" class="form-control" id="userPhone">
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="sendWelcomeEmail">
+                            <label class="form-check-label" for="sendWelcomeEmail">
+                                Envoyer un email de bienvenue avec les identifiants
+                            </label>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-primary" id="saveUser">Créer l'utilisateur</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de suppression -->
+    <div class="modal fade" id="deleteUserModal" tabindex="-1" aria-labelledby="deleteUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteUserModalLabel">Confirmation de suppression</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" class="btn btn-danger" id="confirmDeleteUser">Supprimer</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    
+    <script>
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        
+        // Check for saved theme preference or default to light
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            body.classList.replace('light-theme', 'dark-theme');
+            themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+        }
+        
+        themeToggle.addEventListener('click', () => {
+            if (body.classList.contains('light-theme')) {
+                body.classList.replace('light-theme', 'dark-theme');
+                themeToggle.innerHTML = '<i class="bi bi-sun"></i>';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.classList.replace('dark-theme', 'light-theme');
+                themeToggle.innerHTML = '<i class="bi bi-moon"></i>';
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Mobile Menu Toggle
+        const menuToggle = document.querySelector('.menu-toggle');
+        const sidebar = document.querySelector('.sidebar');
+        
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 768 && !sidebar.contains(e.target) && !menuToggle.contains(e.target)) {
+                sidebar.classList.remove('active');
+            }
+        });
+
+        // Initialize DataTables
+        $(document).ready(function() {
+            $('#usersTable').DataTable({
+                language: {
+                    url: '//cdn.datatables.net/plug-ins/1.13.4/i18n/fr-FR.json'
+                },
+                responsive: true,
+                pageLength: 10,
+                order: [[0, 'asc']]
+            });
+        });
+
+        // Gestion de l'ajout d'utilisateur
+        document.getElementById('saveUser').addEventListener('click', function() {
+            // Ici, vous pouvez ajouter la logique pour sauvegarder l'utilisateur
+            alert('Utilisateur créé avec succès!');
+            // Fermer le modal
+            var addModal = bootstrap.Modal.getInstance(document.getElementById('addUserModal'));
+            addModal.hide();
+            // Réinitialiser le formulaire
+            document.getElementById('addUserForm').reset();
+        });
+
+        // Gestion de la suppression
+        document.getElementById('confirmDeleteUser').addEventListener('click', function() {
+            // Ici, vous pouvez ajouter la logique pour supprimer l'utilisateur
+            alert('Utilisateur supprimé avec succès!');
+            // Fermer le modal
+            var deleteModal = bootstrap.Modal.getInstance(document.getElementById('deleteUserModal'));
+            deleteModal.hide();
+        });
+
+        // Gestion des actions des boutons
+        document.querySelectorAll('.btn-action').forEach(button => {
+            button.addEventListener('click', function() {
+                const action = this.title;
+                const row = this.closest('tr');
+                const userName = row.cells[0].querySelector('.fw-bold').textContent;
+                
+                if (action === 'Modifier') {
+                    // Ouvrir le modal de modification
+                    alert(`Modification de l'utilisateur: ${userName}`);
+                } else if (action === 'Désactiver' || action === 'Activer') {
+                    const newStatus = action === 'Désactiver' ? 'Inactif' : 'Actif';
+                    alert(`${userName} a été ${action.toLowerCase()}é`);
+                    // Ici, vous pouvez ajouter la logique de changement de statut
+                }
+            });
+        });
+
+        // Initialiser tous les dropdowns
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'))
+        var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+            return new bootstrap.Dropdown(dropdownToggleEl)
+        });
+    </script>
+</body>
+</html>
